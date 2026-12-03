@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <mconnect_api_token_audit>
+            <general>
+                <enabled>1</enabled>
+                <stale_days>180</stale_days>
+                <known_integrations/>
+            </general>
+            <alert>
+                <enabled>1</enabled>
+                <recipients/>
+                <sender>general</sender>
+            </alert>
+            <revoke>
+                <enabled>0</enabled>
+            </revoke>
+            <log>
+                <retention_days>365</retention_days>
+            </log>
+        </mconnect_api_token_audit>
+    </default>
+</config>

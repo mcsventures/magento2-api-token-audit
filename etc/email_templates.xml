@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Email:etc/email_templates.xsd">
+    <template id="mconnect_api_token_audit_new_items" label="API Token Audit: New API Access" file="new_items.html" type="html" module="Mconnect_ApiTokenAudit" area="adminhtml"/>
+</config>

@@ -1,0 +1,11 @@
+<!--@subject {{trans "New API access on your Magento store (%count)" count=$count}} @-->
+<!--@vars {
+"var count":"Number of New Items",
+"var items":"New Items"
+} @-->
+
+<p>{{trans "The API Token Audit scan found API access that was not there at the last scan."}}</p>
+
+<pre style="white-space: pre-wrap;">{{var items|escape}}</pre>
+
+<p>{{trans "If you did not add this, open System > Extensions > API Token Audit, revoke the token, and delete the integration in System > Extensions > Integrations."}}</p>

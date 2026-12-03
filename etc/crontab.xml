@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
+    <group id="default">
+        <job name="mconnect_api_token_audit_scan" instance="Mconnect\ApiTokenAudit\Cron\Scan" method="execute">
+            <schedule>*/15 * * * *</schedule>
+        </job>
+        <job name="mconnect_api_token_audit_customer_revoke" instance="Mconnect\ApiTokenAudit\Cron\CustomerRevoke" method="execute">
+            <schedule>*/5 * * * *</schedule>
+        </job>
+        <job name="mconnect_api_token_audit_clean_log" instance="Mconnect\ApiTokenAudit\Cron\CleanLog" method="execute">
+            <schedule>40 3 * * *</schedule>
+        </job>
+    </group>
+</config>

@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <virtualType name="Mconnect\ApiTokenAudit\Logger\Handler" type="Magento\Framework\Logger\Handler\Base">
+        <arguments>
+            <argument name="fileName" xsi:type="string">/var/log/api_token_audit.log</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Mconnect\ApiTokenAudit\Logger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">api_token_audit</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="file" xsi:type="object">Mconnect\ApiTokenAudit\Logger\Handler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <type name="Mconnect\ApiTokenAudit\Model\AlertSender">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\ApiTokenAudit\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\ApiTokenAudit\Model\Scanner">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\ApiTokenAudit\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\ApiTokenAudit\Model\TokenRevoker">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\ApiTokenAudit\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\ApiTokenAudit\Cron\Scan">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\ApiTokenAudit\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\ApiTokenAudit\Cron\CustomerRevoke">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\ApiTokenAudit\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\ApiTokenAudit\Cron\CleanLog">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\ApiTokenAudit\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\ApiTokenAudit\Console\Command\TokensListCommand">
+        <arguments>
+            <argument name="repository" xsi:type="object">Mconnect\ApiTokenAudit\Model\TokenRepository\Proxy</argument>
+            <argument name="revoker" xsi:type="object">Mconnect\ApiTokenAudit\Model\TokenRevoker\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Magento\Framework\Console\CommandListInterface">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="mconnectTokensListCommand" xsi:type="object">Mconnect\ApiTokenAudit\Console\Command\TokensListCommand</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

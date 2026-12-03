@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="Mconnect_ApiTokenAudit::audit" title="API Token Audit" translate="title" module="Mconnect_ApiTokenAudit" sortOrder="60" parent="Magento_Integration::system_extensions" action="mconnect_tokenaudit/audit/index" resource="Mconnect_ApiTokenAudit::audit"/>
+    </menu>
+</config>

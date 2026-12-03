@@ -1,0 +1,272 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer */
+/** @var \Mconnect\ApiTokenAudit\ViewModel\Audit $viewModel */
+$viewModel = $block->getData('view_model');
+$summary = $viewModel->getSummary();
+$integrations = $viewModel->getIntegrations();
+$canRevoke = $viewModel->canRevoke();
+$formKey = $viewModel->getFormKey();
+$owner = $viewModel->getOwnerFilter();
+$page = $viewModel->getCurrentPage();
+$lastPage = $viewModel->getLastPage();
+$tokenTotal = $viewModel->getTokenTotal();
+$tokens = $viewModel->getTokens();
+$queue = $viewModel->getCustomerQueue();
+$renderFlags = function (array $flags) use ($escaper, $viewModel): string {
+    $html = '';
+    foreach ($flags as $flag) {
+        $class = $viewModel->isWarningFlag($flag) ? 'grid-severity-major' : 'grid-severity-notice';
+        $html .= '<span class="' . $class . '"><span>' . $escaper->escapeHtml($flag) . '</span></span> ';
+    }
+    return $html;
+};
+?>
+<?php if (!$viewModel->isEnabled()): ?>
+    <div class="message message-warning">
+        <div><?= $escaper->escapeHtml(__('API Token Audit scan is off, so no alert emails are sent. This report still reads the current data.')) ?>
+            <a href="<?= $escaper->escapeUrl($viewModel->getConfigUrl()) ?>"><?= $escaper->escapeHtml(__('Settings')) ?></a></div>
+    </div>
+<?php endif; ?>
+<?php if (!$viewModel->isRevokeEnabled()): ?>
+    <div class="message message-notice">
+        <div><?= $escaper->escapeHtml(__('Revoke buttons are hidden. Turn on Revoke Actions in the settings to use them.')) ?>
+            <a href="<?= $escaper->escapeUrl($viewModel->getConfigUrl()) ?>"><?= $escaper->escapeHtml(__('Settings')) ?></a></div>
+    </div>
+<?php endif; ?>
+
+<div class="admin__data-grid-header">
+    <p>
+        <?= $escaper->escapeHtml(__(
+            'Integrations: %1 (%2 active, %3 with access to all API resources, %4 flagged). Live stored tokens: %5 integration, %6 admin, %7 customer.',
+            $summary['integrations'],
+            $summary['integrations_active'],
+            $summary['integrations_full_access'],
+            $summary['integrations_flagged'],
+            $summary['live_integration_tokens'],
+            $summary['live_admin_tokens'],
+            $summary['live_customer_tokens']
+        )) ?>
+    </p>
+</div>
+
+<h2 class="page-title"><?= $escaper->escapeHtml(__('Integrations')) ?></h2>
+<p><?= $escaper->escapeHtml(__('Integration access tokens never expire. They keep working after you change the encryption key, until the token is revoked or the integration is deleted in')) ?>
+    <a href="<?= $escaper->escapeUrl($viewModel->getIntegrationsUrl()) ?>"><?= $escaper->escapeHtml(__('System > Extensions > Integrations')) ?></a>.</p>
+<div class="admin__data-grid-wrap">
+    <table class="data-grid">
+        <thead>
+        <tr>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('ID')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Name')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Status')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Added By')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Created')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Email / Endpoint')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Token Created')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Flags')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Action')) ?></th>
+        </tr>
+        </thead>
+        <tbody>
+        <?php if (!$integrations): ?>
+            <tr class="data-grid-tr-no-data">
+                <td class="empty-text" colspan="9"><?= $escaper->escapeHtml(__('No integrations.')) ?></td>
+            </tr>
+        <?php endif; ?>
+        <?php foreach ($integrations as $row): ?>
+            <tr>
+                <td><?= (int)$row['integration_id'] ?></td>
+                <td><?= $escaper->escapeHtml((string)$row['name']) ?></td>
+                <td><?= $escaper->escapeHtml($viewModel->getStatusLabel((int)$row['status'])) ?></td>
+                <td><?= $escaper->escapeHtml($viewModel->getSetupLabel((int)$row['setup_type'])) ?></td>
+                <td><?= $escaper->escapeHtml($viewModel->formatDate((string)$row['created_at'])) ?></td>
+                <td><?= $escaper->escapeHtml((string)$row['email']) ?><br><?= $escaper->escapeHtml((string)$row['endpoint']) ?></td>
+                <td>
+                    <?php if ($row['token_id']): ?>
+                        <?= $escaper->escapeHtml($viewModel->formatDate((string)$row['token_created_at'])) ?>
+                        <br><?= $escaper->escapeHtml(__('Token ID %1', $row['token_id'])) ?>
+                    <?php else: ?>
+                        <?= $escaper->escapeHtml(__('No access token')) ?>
+                    <?php endif; ?>
+                </td>
+                <td><?= /* @noEscape */ $renderFlags($row['flags']) ?></td>
+                <td>
+                    <?php if ($canRevoke && $row['token_id'] && !$row['token_revoked']): ?>
+                        <form method="post" class="mcm-tokenaudit-confirm" action="<?= $escaper->escapeUrl($viewModel->getRevokeUrl()) ?>"
+                              data-confirm="<?= $escaper->escapeHtmlAttr(__('Revoke the access token of integration "%1"? Every system that uses it stops working until you reauthorize the integration.', $row['name'])) ?>">
+                            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($formKey) ?>">
+                            <input type="hidden" name="token_id" value="<?= (int)$row['token_id'] ?>">
+                            <button type="submit" class="action-secondary"><span><?= $escaper->escapeHtml(__('Revoke token')) ?></span></button>
+                        </form>
+                    <?php endif; ?>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+</div>
+
+<h2 class="page-title" id="tokens"><?= $escaper->escapeHtml(__('Stored tokens (oauth_token)')) ?></h2>
+<p><?= $escaper->escapeHtml(__('Token values and secrets are never shown. Old token means created more than %1 days ago.', $viewModel->getStaleDays())) ?></p>
+<div class="admin__data-grid-header">
+    <p>
+        <strong><?= $escaper->escapeHtml(__('Owner:')) ?></strong>
+        <?php foreach ($viewModel->getOwnerOptions() as $value => $label): ?>
+            <?php $value = (string)$value; ?>
+            <?php if ($owner === $value): ?>
+                <strong><?= $escaper->escapeHtml($label) ?></strong>
+            <?php else: ?>
+                <a href="<?= $escaper->escapeUrl($viewModel->getPageUrl(1, $value)) ?>"><?= $escaper->escapeHtml($label) ?></a>
+            <?php endif; ?>
+            &nbsp;
+        <?php endforeach; ?>
+        &nbsp;|&nbsp; <?= $escaper->escapeHtml(__('%1 rows', $tokenTotal)) ?>
+    </p>
+</div>
+<div class="admin__data-grid-wrap">
+    <table class="data-grid">
+        <thead>
+        <tr>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Token ID')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Type')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Owner Type')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Owner')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Created')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Flags')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Action')) ?></th>
+        </tr>
+        </thead>
+        <tbody>
+        <?php if (!$tokens): ?>
+            <tr class="data-grid-tr-no-data">
+                <td class="empty-text" colspan="7"><?= $escaper->escapeHtml(__('No stored tokens.')) ?></td>
+            </tr>
+        <?php endif; ?>
+        <?php foreach ($tokens as $row): ?>
+            <tr>
+                <td><?= (int)$row['entity_id'] ?></td>
+                <td><?= $escaper->escapeHtml((string)$row['type']) ?></td>
+                <td><?= $escaper->escapeHtml($viewModel->getOwnerTypeLabel((string)$row['owner_type'])) ?></td>
+                <td><?= $escaper->escapeHtml((string)$row['owner']) ?></td>
+                <td><?= $escaper->escapeHtml($viewModel->formatDate((string)$row['created_at'])) ?></td>
+                <td><?= /* @noEscape */ $renderFlags($row['flags']) ?></td>
+                <td>
+                    <?php if ($canRevoke && (int)$row['revoked'] === 0): ?>
+                        <form method="post" class="mcm-tokenaudit-confirm" action="<?= $escaper->escapeUrl($viewModel->getRevokeUrl()) ?>"
+                              data-confirm="<?= $escaper->escapeHtmlAttr(__('Revoke token ID %1 (%2)? Calls that use it are refused from now on.', (int)$row['entity_id'], $row['owner'])) ?>">
+                            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($formKey) ?>">
+                            <input type="hidden" name="token_id" value="<?= (int)$row['entity_id'] ?>">
+                            <button type="submit" class="action-secondary"><span><?= $escaper->escapeHtml(__('Revoke')) ?></span></button>
+                        </form>
+                    <?php endif; ?>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+</div>
+<?php if ($lastPage > 1): ?>
+    <div class="admin__data-grid-pager-wrap">
+        <?php if ($page > 1): ?>
+            <a href="<?= $escaper->escapeUrl($viewModel->getPageUrl(1)) ?>"><?= $escaper->escapeHtml(__('First')) ?></a>
+            &nbsp;<a href="<?= $escaper->escapeUrl($viewModel->getPageUrl($page - 1)) ?>"><?= $escaper->escapeHtml(__('Previous')) ?></a>
+        <?php endif; ?>
+        &nbsp;<?= $escaper->escapeHtml(__('Page %1 of %2', $page, $lastPage)) ?>&nbsp;
+        <?php if ($page < $lastPage): ?>
+            <a href="<?= $escaper->escapeUrl($viewModel->getPageUrl($page + 1)) ?>"><?= $escaper->escapeHtml(__('Next')) ?></a>
+            &nbsp;<a href="<?= $escaper->escapeUrl($viewModel->getPageUrl($lastPage)) ?>"><?= $escaper->escapeHtml(__('Last')) ?></a>
+        <?php endif; ?>
+    </div>
+<?php endif; ?>
+
+<h2 class="page-title"><?= $escaper->escapeHtml(__('Admin and customer JWT tokens')) ?></h2>
+<p><?= $escaper->escapeHtml(__('Since Magento 2.4.4, tokens from /V1/integration/admin/token and /V1/integration/customer/token are JWTs. Magento does not store them, so they cannot be listed. It can only refuse every token a user got before a set time. Changing the encryption key also makes all JWTs invalid.')) ?></p>
+<?php if (!$viewModel->jwtTableExists()): ?>
+    <div class="message message-notice"><div><?= $escaper->escapeHtml(__('The jwt_auth_revoked table does not exist on this store, so Magento_JwtUserToken is not active.')) ?></div></div>
+<?php endif; ?>
+<div class="admin__data-grid-wrap">
+    <table class="data-grid">
+        <thead>
+        <tr>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Admin User ID')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Username')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Active')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Last Admin Panel Login')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('API Tokens Refused If Issued Before')) ?></th>
+        </tr>
+        </thead>
+        <tbody>
+        <?php foreach ($viewModel->getAdminUsers() as $admin): ?>
+            <tr>
+                <td><?= (int)$admin['user_id'] ?></td>
+                <td><?= $escaper->escapeHtml((string)$admin['username']) ?></td>
+                <td><?= (int)$admin['is_active'] === 1 ? $escaper->escapeHtml(__('Yes')) : $escaper->escapeHtml(__('No')) ?></td>
+                <td><?= $escaper->escapeHtml($viewModel->formatDate($admin['logdate'] !== null ? (string)$admin['logdate'] : null)) ?></td>
+                <td><?= $admin['revoke_before'] ? $escaper->escapeHtml($viewModel->formatTimestamp($admin['revoke_before'])) : $escaper->escapeHtml(__('Never revoked')) ?></td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+</div>
+<p><?= $escaper->escapeHtml(__('Customers with a revoke time: %1.', $summary['customer_jwt_revoked'])) ?></p>
+<?php if ($queue !== null): ?>
+    <div class="message message-notice"><div><?= $escaper->escapeHtml(__(
+        'Customer token revoke in progress: %1 of %2 customers done, queued %3.',
+        (int)$queue['done'] + (int)$queue['failed'],
+        (int)$queue['total'],
+        $viewModel->formatDate((string)$queue['queued_at'])
+    )) ?></div></div>
+<?php endif; ?>
+<?php if ($canRevoke): ?>
+    <form method="post" class="mcm-tokenaudit-confirm" action="<?= $escaper->escapeUrl($viewModel->getRevokeAdminUrl()) ?>"
+          data-confirm="<?= $escaper->escapeHtmlAttr(__('Revoke every admin API token now? ERP, PIM or other tools that sign in as an admin through the API must sign in again. Admin panel sessions are not affected.')) ?>">
+        <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($formKey) ?>">
+        <button type="submit" class="action-default"><span><?= $escaper->escapeHtml(__('Revoke all admin tokens')) ?></span></button>
+    </form>
+    <?php if ($queue === null): ?>
+        <form method="post" class="mcm-tokenaudit-confirm" action="<?= $escaper->escapeUrl($viewModel->getRevokeCustomerUrl()) ?>"
+              data-confirm="<?= $escaper->escapeHtmlAttr(__('Revoke every customer API token? Customers signed in to a headless storefront or mobile app are signed out and must sign in again. The normal storefront session is not affected.')) ?>">
+            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($formKey) ?>">
+            <button type="submit" class="action-default"><span><?= $escaper->escapeHtml(__('Revoke all customer tokens')) ?></span></button>
+        </form>
+    <?php endif; ?>
+    <?= /* @noEscape */ $secureRenderer->renderEventListenerAsTag(
+        'onsubmit',
+        'return window.confirm(this.getAttribute("data-confirm"))',
+        'form.mcm-tokenaudit-confirm'
+    ) ?>
+<?php endif; ?>
+
+<h2 class="page-title"><?= $escaper->escapeHtml(__('Recent audit log')) ?></h2>
+<div class="admin__data-grid-wrap">
+    <table class="data-grid">
+        <thead>
+        <tr>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Time')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Action')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('By')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Rows')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Detail')) ?></th>
+        </tr>
+        </thead>
+        <tbody>
+        <?php $log = $viewModel->getRecentLog(); ?>
+        <?php if (!$log): ?>
+            <tr class="data-grid-tr-no-data">
+                <td class="empty-text" colspan="5"><?= $escaper->escapeHtml(__('Nothing logged yet. The first scan runs within 15 minutes of install when cron is running.')) ?></td>
+            </tr>
+        <?php endif; ?>
+        <?php foreach ($log as $entry): ?>
+            <tr>
+                <td><?= $escaper->escapeHtml($viewModel->formatDate((string)$entry['created_at'])) ?></td>
+                <td><?= $escaper->escapeHtml((string)$entry['action']) ?></td>
+                <td><?= $escaper->escapeHtml((string)$entry['actor']) ?></td>
+                <td><?= (int)$entry['affected'] ?></td>
+                <td><?= nl2br($escaper->escapeHtml((string)$entry['detail'])) ?></td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+</div>

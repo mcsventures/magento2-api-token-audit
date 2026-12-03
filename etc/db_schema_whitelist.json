@@ -1,0 +1,31 @@
+{
+    "mconnect_api_token_seen": {
+        "column": {
+            "entity_id": true,
+            "kind": true,
+            "ref_id": true,
+            "label": true,
+            "first_seen_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "MCONNECT_API_TOKEN_SEEN_KIND_REF_ID": true
+        }
+    },
+    "mconnect_api_token_audit_log": {
+        "column": {
+            "entity_id": true,
+            "action": true,
+            "actor": true,
+            "detail": true,
+            "affected": true,
+            "created_at": true
+        },
+        "index": {
+            "MCONNECT_API_TOKEN_AUDIT_LOG_CREATED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    }
+}

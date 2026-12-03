@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="mconnect_api_token_seen" resource="default" engine="innodb" comment="M-Connect API Token Audit Known Items">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Entity ID"/>
+        <column xsi:type="varchar" name="kind" nullable="false" length="32" default="" comment="Item Kind"/>
+        <column xsi:type="int" name="ref_id" unsigned="true" nullable="false" identity="false" default="0" comment="Referenced Row ID"/>
+        <column xsi:type="varchar" name="label" nullable="false" length="255" default="" comment="Label"/>
+        <column xsi:type="timestamp" name="first_seen_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="First Seen At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="MCONNECT_API_TOKEN_SEEN_KIND_REF_ID">
+            <column name="kind"/>
+            <column name="ref_id"/>
+        </constraint>
+    </table>
+    <table name="mconnect_api_token_audit_log" resource="default" engine="innodb" comment="M-Connect API Token Audit Log">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Entity ID"/>
+        <column xsi:type="varchar" name="action" nullable="false" length="32" default="" comment="Action"/>
+        <column xsi:type="varchar" name="actor" nullable="false" length="255" default="" comment="Admin Username, cli or cron"/>
+        <column xsi:type="text" name="detail" nullable="true" comment="Detail"/>
+        <column xsi:type="int" name="affected" unsigned="true" nullable="false" identity="false" default="0" comment="Affected Rows"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <index referenceId="MCONNECT_API_TOKEN_AUDIT_LOG_CREATED_AT" indexType="btree">
+            <column name="created_at"/>
+        </index>
+    </table>
+</schema>
