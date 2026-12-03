@@ -30,22 +30,28 @@ After the CosmicSting attacks in 2024, many stores patched, rotated the crypt ke
 Nothing runs on storefront or API requests. The module adds no observers and no plugins.
 
 <!-- mcm-screenshots:start -->
+## Video guide
+
+[![Api Token Audit for Magento 2 video guide](docs/guide-poster.jpg)](docs/guide.mp4)
+
+Click the image to watch the video guide (MP4).
+
 ## Screenshots
 
-![Api Token Audit for Magento 2: Audit integrations](docs/audit-integrations.png)
-*Audit integrations*
+![Api Token Audit for Magento 2: Integrations and what they can reach](docs/audit-integrations.png)
+*Integrations and what they can reach* Each integration shows who added it, when its token was created and flags for full access, revoked tokens and names not on your known list. Integration tokens never expire, so this list matters.
 
-![Api Token Audit for Magento 2: Audit stored tokens](docs/audit-stored-tokens.png)
-*Audit stored tokens*
+![Api Token Audit for Magento 2: Stored integration tokens](docs/audit-stored-tokens.png)
+*Stored integration tokens* Every live token in oauth_token with its owner and age, filtered to integrations. Token values and secrets are never shown, and each live token has its own Revoke button.
 
-![Api Token Audit for Magento 2: Audit jwt revoke](docs/audit-jwt-revoke.png)
-*Audit jwt revoke*
+![Api Token Audit for Magento 2: JWT revoke times and bulk revoke](docs/audit-jwt-revoke.png)
+*JWT revoke times and bulk revoke* Magento does not store admin and customer JWTs, so the page shows when each admin's tokens were last refused. Two buttons revoke all admin or all customer tokens after a confirm.
 
 ![Api Token Audit for Magento 2: Audit log](docs/audit-log.png)
-*Audit log*
+*Audit log* New integrations, new tokens, full-access grants and every revoke are written here with who did it, from the admin, CLI or cron.
 
 ![Api Token Audit for Magento 2: Settings](docs/settings.png)
-*Settings*
+*Settings* Set the age at which a token counts as old, list the integrations you have checked, and turn on the email for new API access.
 
 ![Api Token Audit for Magento 2, step by step](docs/flow.gif)
 
