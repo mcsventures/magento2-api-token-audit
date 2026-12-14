@@ -170,6 +170,8 @@ Need the alerts in Slack, or a last-used column for your own API clients? Our [M
 - Admin Account Alert: [GitHub](https://github.com/mcsventures/magento2-admin-account-alert), [product page](https://www.mconnectmedia.com/magento-2-admin-account-alert.html)
 - Media Webshell Guard: [GitHub](https://github.com/mcsventures/magento2-media-webshell-guard), [product page](https://www.mconnectmedia.com/magento-2-media-webshell-guard.html)
 
+- CSP Report Collector: [GitHub](https://github.com/mcsventures/magento2-csp-report-collector) | [Product page](https://www.mconnectmedia.com/magento-2-csp-report-collector.html)
+
 All our Magento 2 extensions: [https://www.mconnectmedia.com/magento-2-extensions.html](https://www.mconnectmedia.com/magento-2-extensions.html)
 
 ## License
