@@ -264,7 +264,7 @@ $renderFlags = function (array $flags) use ($escaper, $viewModel): string {
                 <td><?= $escaper->escapeHtml((string)$entry['action']) ?></td>
                 <td><?= $escaper->escapeHtml((string)$entry['actor']) ?></td>
                 <td><?= (int)$entry['affected'] ?></td>
-                <td><?= nl2br($escaper->escapeHtml((string)$entry['detail'])) ?></td>
+                <td style="white-space: pre-line"><?= $escaper->escapeHtml((string)$entry['detail']) ?></td>
             </tr>
         <?php endforeach; ?>
         </tbody>

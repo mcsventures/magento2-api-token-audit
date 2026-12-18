@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.1 - 2026-12-18
+- The Detail column of the Recent audit log no longer uses nl2br. The text is still escaped, and line breaks in scan results now show through CSS (white-space: pre-line). This clears the one severity-10 error from the Magento2 coding standard check. Nothing else changed.
+
 ## 1.0.0 - 2026-12-13
 - First release.
 - Admin page System > Extensions > API Token Audit: integrations with status, who added them, created date, endpoint, access to all API resources, access token date and flags; stored tokens from `oauth_token` with owner and flags, filter by owner, 50 rows per page; admin users with their JWT revoke time; recent audit log.

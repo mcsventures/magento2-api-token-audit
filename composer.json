@@ -3,7 +3,7 @@
     "description": "Lists Magento 2 API integrations and stored OAuth tokens, flags full access and old tokens, emails you when new API access appears, and revokes admin, customer or single tokens.",
     "type": "magento2-module",
     "license": "MIT",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "keywords": ["magento", "magento2", "security", "api", "integration", "oauth", "token"],
     "homepage": "https://www.mconnectmedia.com",
     "require": {
