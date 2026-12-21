@@ -14,16 +14,16 @@ After the CosmicSting attacks in 2024, many stores patched, rotated the crypt ke
 ## What this module does
 
 - Adds **System > Extensions > API Token Audit** with four parts:
-  - **Integrations**: ID, name, status, who added it (admin or a module config file), created date, contact email, endpoint, access token date and flags.
-  - **Stored tokens** from `oauth_token`: token ID, type, owner type, owner (integration name, admin username or customer email), created date and flags. Filter by owner, 50 rows per page. Token values and secrets are never shown.
-  - **Admin and customer JWT tokens**: each admin user with the time before which Magento refuses their API tokens, and the number of customers with such a time.
-  - **Recent audit log**: the last 20 scans, alerts and revokes.
+  - An Integrations list with ID, name, status, who added it (admin or a module config file), created date, contact email, endpoint, access token date and flags.
+  - A list of stored tokens from `oauth_token` with token ID, type, owner type, owner (integration name, admin username or customer email), created date and flags. Filter by owner, 50 rows per page. Token values and secrets are never shown.
+  - An admin and customer JWT tokens part that lists each admin user with the time before which Magento refuses their API tokens, and the number of customers with such a time.
+  - A recent audit log with the last 20 scans, alerts and revokes.
 - Flags rows as **Full access** (the integration has `Magento_Backend::all`), **Not on known list** (name is not in your Known Integrations setting), **Old token** (older than 180 days), **Inactive with live token**, **Stored admin token** and **Revoked**.
 - Scans every 15 minutes from cron. When a new integration, a new integration access token, a new stored admin token or a new full-access grant shows up, it sends one email that lists them. The first scan only records what exists, so you get no email on day one.
 - Revoke actions, off by default:
   - **Revoke** one stored token. It sets `revoked = 1`, which Magento's token readers refuse. Reauthorize the integration in the core grid to get a new token.
-  - **Revoke all admin tokens**: refuses every admin JWT issued before now (through Magento's own `UserTokenRevokerInterface`, which writes `jwt_auth_revoked`) and revokes stored admin tokens.
-  - **Revoke all customer tokens**: revokes stored customer tokens at once and queues JWT revocation for every customer. A cron job works through the queue every 5 minutes and stops after 40 seconds per run, so it never holds up other cron jobs for long.
+  - **Revoke all admin tokens** refuses every admin JWT issued before now (through Magento's own `UserTokenRevokerInterface`, which writes `jwt_auth_revoked`) and revokes stored admin tokens.
+  - **Revoke all customer tokens** revokes stored customer tokens at once and queues JWT revocation for every customer. A cron job works through the queue every 5 minutes and stops after 40 seconds per run, so it never holds up other cron jobs for long.
 - CLI: `bin/magento mconnect:tokens:list` prints the same report, and can revoke with `--revoke-token=<id>`, `--revoke-admin` or `--revoke-customers`.
 - Writes every revoke to the table `mconnect_api_token_audit_log`. A daily cron job deletes rows older than 365 days.
 
