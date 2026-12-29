@@ -161,6 +161,10 @@ M-Connect Media builds and maintains Magento 2 stores and extensions. If you fou
 
 Need the alerts in Slack, or a last-used column for your own API clients? Our [Magento module development](https://www.mconnectmedia.com/magento-module-development) team can add it.
 
+## Related data
+
+The flaw behind CosmicSting is CVE-2024-34102. It's in [magento-vulnerability-data](https://github.com/mcsventures/magento-vulnerability-data), our CSV list of the 436 Magento holes published from 2015 to 2026.
+
 ## More free extensions from M-Connect Media
 
 - Payflow Guard: [GitHub](https://github.com/mcsventures/magento2-payflow-guard), [product page](https://www.mconnectmedia.com/magento-2-payflow-guard.html)
